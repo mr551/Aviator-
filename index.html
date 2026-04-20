@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviator</title>
+
+<style>
+body{
+    margin:0;
+    background:#0a0f1f;
+    color:white;
+    font-family:sans-serif;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    padding:10px;
+    background:#111827;
+}
+
+/* BUTTON */
+.btn{
+    background:#22c55e;
+    padding:6px 12px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+/* GAME */
+.game{
+    height:320px;
+    position:relative;
+    overflow:hidden;
+}
+
+canvas{
+    position:absolute;
+}
+
+/* PLANE */
+.plane{
+    position:absolute;
+    font-size:30px;
+}
+
+/* MULTI */
+.multi{
+    text-align:center;
+    font-size:32px;
+    margin:10px;
+}
+
+/* START */
+.start{
+    width:90%;
+    margin:10px auto;
+    padding:12px;
+    display:block;
+    background:#ef4444;
+    border:none;
+    border-radius:8px;
+}
+
+/* POPUP */
+.popup{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.9);
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+.popup img{
+    width:220px;
+}
+
+/* CRASH FLASH */
+.flash{
+    position:absolute;
+    inset:0;
+    background:red;
+    opacity:0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div>Aviator</div>
+    <div class="btn" onclick="openPay()">Bet</div>
+</div>
+
+<div class="game">
+    <canvas id="canvas"></canvas>
+    <div id="plane" class="plane">✈️</div>
+    <div id="flash" class="flash"></div>
+</div>
+
+<div class="multi" id="multi">1.00x</div>
+
+<button class="start" onclick="startGame()">Start</button>
+
+<!-- PAYMENT POPUP -->
+<div class="popup" id="payBox" onclick="closePay()">
+    <img src="payment.jpg">
+</div>
+
+<audio id="engine" src="https://www.soundjay.com/transportation/airplane-takeoff-01.mp3"></audio>
+<audio id="boom" src="https://www.soundjay.com/button/beep-10.mp3"></audio>
+
+<script>
+
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=320;
+
+let x,y,multi,running;
+let plane=document.getElementById("plane");
+
+/* START */
+function startGame(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    x=0;
+    y=300;
+    multi=1;
+    running=true;
+
+    engine.currentTime=0;
+    engine.play();
+
+    // FIXED crash point (always after 2x)
+    let crashPoint = (Math.random()*2)+2; // 2x–4x
+
+    let interval=setInterval(()=>{
+
+        if(!running){
+            clearInterval(interval);
+            engine.pause();
+            return;
+        }
+
+        multi+=0.03;
+        x+=3;
+        y-=multi*0.6;
+
+        document.getElementById("multi").innerText=
+        multi.toFixed(2)+"x";
+
+        ctx.lineTo(x,y);
+        ctx.strokeStyle="#22c55e";
+        ctx.lineWidth=2;
+        ctx.stroke();
+
+        plane.style.left=x+"px";
+        plane.style.top=y+"px";
+        plane.style.transform=`rotate(${multi*5}deg)`;
+
+        // CRASH FIX
+        if(multi >= crashPoint){
+            crash(multi);
+            running=false;
+        }
+
+    },100);
+}
+
+/* CRASH */
+function crash(m){
+
+    document.getElementById("flash").style.opacity=0.7;
+
+    setTimeout(()=>{
+        document.getElementById("flash").style.opacity=0;
+    },200);
+
+    boom.play();
+
+    alert("Crashed at "+m.toFixed(2)+"x");
+}
+
+/* PAYMENT */
+function openPay(){
+    document.getElementById("payBox").style.display="flex";
+}
+
+function closePay(){
+    document.getElementById("payBox").style.display="none";
+}
+
+</script>
+
+</body>
+</html>
